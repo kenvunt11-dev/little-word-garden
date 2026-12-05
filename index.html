@@ -180,6 +180,32 @@ body.map .lesson-only, body.lesson .map-only{display:none !important}
 .sticker .stars svg{width:calc(var(--cw) * .2);height:calc(var(--cw) * .2);animation:cardIn .5s backwards}
 .sticker .stars svg:nth-child(2){animation-delay:.25s;translate:0 -18%}.sticker .stars svg:nth-child(3){animation-delay:.5s}
 
+/* garden review button (map) */
+#reviewBtn{left:calc(36px + 2 * clamp(60px,9vh,78px));background:#e9f8d8}
+#reviewBtn.hide{display:none}
+#reviewBtn b{position:absolute;right:-6px;top:-6px;min-width:28px;height:28px;padding:0 6px;border-radius:14px;background:var(--red);color:#fff;border:2px solid var(--ink);
+  font-size:16px;line-height:24px;font-weight:800}
+#reviewBtn{animation:breathe 1.8s ease-in-out infinite}
+
+/* memory match */
+.card.mm{background:#8cc63e}
+.card.mm .back,.card.mm .face{position:absolute;inset:0;display:grid;place-items:center;border-radius:27px;transition:opacity .2s}
+.card.mm .back svg{width:56%;height:56%}
+.card.mm .face{background:var(--cream);opacity:0}
+.card.mm .face svg{width:82%;height:82%;overflow:visible}
+.card.mm.open .face{opacity:1}
+.card.mm.open .back{opacity:0}
+.card.mm.flip{animation:flip .3s}
+@keyframes flip{50%{transform:scaleX(.05)}}
+.card.mm.matched{background:#e9f8d8;border-color:#3f8445;pointer-events:none}
+
+/* loading */
+#loading{position:fixed;inset:0;z-index:35;display:none;place-items:center;pointer-events:none}
+#loading.show{display:grid}
+#loading .box{background:var(--cream);border:3px solid var(--ink);border-radius:24px;padding:14px 20px;box-shadow:0 6px 0 rgba(74,47,37,.2);text-align:center;font-weight:800;font-size:20px}
+#loading .bar{width:min(320px,60vw);height:20px;border-radius:10px;background:#efe5d4;border:2px solid var(--ink);overflow:hidden;margin-top:8px}
+#loading .bar i{display:block;height:100%;width:0;background:#8cc63e;transition:width .2s}
+
 /* start */
 #start{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(74,166,224,.35);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 #start .box{text-align:center;padding:24px}
@@ -206,10 +232,12 @@ body.map .lesson-only, body.lesson .map-only{display:none !important}
     <button class="round lesson-only" id="home" aria-label="Back to map"><svg viewBox="0 0 24 24"><path d="M3 11.5L12 4l9 7.5" fill="none" stroke="#4a2f25" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 10v9.5h13V10" fill="#f6922b" stroke="#4a2f25" stroke-width="2.2" stroke-linejoin="round"/><path d="M10 19.5v-5h4v5" fill="#fff4c9" stroke="#4a2f25" stroke-width="2"/></svg></button>
     <button class="round map-only" id="voiceBtn" aria-label="Change Miss Bloom's voice"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#ffd23f" stroke="#4a2f25" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="#4a2f25" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     <button class="round map-only" id="micBtn" aria-label="Microphone on/off"><svg viewBox="0 0 24 24"><rect x="8.5" y="3" width="7" height="11" rx="3.5" fill="#ec4b3c" stroke="#4a2f25" stroke-width="1.8"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" stroke="#4a2f25" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
+    <button class="round map-only hide" id="reviewBtn" aria-label="Garden review"><svg viewBox="0 0 24 24"><path d="M4 10h10l-1 9H5z" fill="#4b9be3" stroke="#4a2f25" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 12l6-5" stroke="#4a2f25" stroke-width="2.2" stroke-linecap="round"/><path d="M4.5 12.5C2 12 2 8 5 8" fill="none" stroke="#4a2f25" stroke-width="1.7" stroke-linecap="round"/><circle cx="21" cy="11" r="1.2" fill="#4b9be3"/><circle cx="22" cy="14.5" r="1.2" fill="#4b9be3"/><circle cx="19.8" cy="16.5" r="1.2" fill="#4b9be3"/></svg><b>0</b></button>
     <div class="stepbar lesson-only" id="steps"></div>
     <div id="pet" class="map-only" aria-label="My caterpillar"><div id="petArt"><div></div></div><div id="petDots"></div></div>
     <div id="listen"><div id="mic"><svg viewBox="0 0 24 24" fill="#fff"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M12 17v4" stroke="#fff" stroke-width="2"/></svg></div><div class="say">Your turn!</div></div>
     <div id="toast"></div>
+    <div id="loading"><div class="box">Getting ready… <div class="bar"><i></i></div></div></div>
   </div>
 </div>
 <div id="start"><div class="box">
@@ -307,7 +335,7 @@ if ('speechSynthesis' in window) { speechSynthesis.onvoiceschanged = pickVoice; 
 const splitParts = text => text.split(/\.\.\.\s*|(?<=[!?.,])\s+/).map(p => p.replace(/\s+/g, ' ').trim()).filter(Boolean);
 function fnv(s) { let h = 0x811c9dc5; for (const b of new TextEncoder().encode(s)) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); }
 let CLIPS = null, useClips = store.get('voice', '__clips') === '__clips';
-fetch('voice/index.json').then(r => (r.ok ? r.json() : null)).then(j => { if (j) CLIPS = new Set(j.clips); }).catch(() => {});
+fetch('voice/index.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(j => { if (j) CLIPS = new Set(j.clips); }).catch(() => {});
 const clipBuf = new Map();
 function loadClip(h) {
   if (!clipBuf.has(h)) {
@@ -603,6 +631,25 @@ function spawnMapButterflies() {
   });
 }
 
+/* ---------- word memory (spaced review) ----------
+   mem[id] = { l: level 0 new · 1 learning · 2-3 familiar · 4 mastered, d: when it should come back (ms) }
+   Right on the first try -> level up (once per due date); wrong -> level down, back tomorrow. */
+const DAY = 864e5, GAPS = [0, DAY, 3 * DAY, 7 * DAY, 14 * DAY], REVIEW_MIN = 3;
+let mem = store.get('mem', {});
+function remember(id, ok) {
+  if (typeof id !== 'string' || !WORDS[id]) return;
+  const m = mem[id] || { l: 0, d: 0 }, now = Date.now();
+  if (ok) { if (m.l === 0 || now >= m.d) { m.l = Math.min(4, m.l + 1); m.d = now + GAPS[m.l]; } }
+  else { m.l = Math.max(1, m.l - 1); m.d = now + DAY; }
+  mem[id] = m; store.set('mem', mem);
+}
+const dueWords = () => { const now = Date.now(); return Object.keys(mem).filter(id => WORDS[id] && mem[id].d <= now).sort((a, b) => mem[a].d - mem[b].d); };
+function renderReview() {
+  const n = dueWords().length, b = $('#reviewBtn');
+  b.classList.toggle('hide', n < REVIEW_MIN); b.querySelector('b').textContent = n;
+}
+$('#reviewBtn').addEventListener('click', () => { unlockAudio(); sfx('pop'); runReview(); });
+
 /* ---------- MAP ---------- */
 function lessonIcon(L) {
   if (L.type === 'math') return ART._h.svg('0 0 100 100', `<svg x="0" y="12" width="58" height="58" viewBox="0 0 100 100">${ART.group(2, L.thing, false).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg><text x="74" y="56" text-anchor="middle" font-family="'Baloo 2',sans-serif" font-weight="800" font-size="52" fill="#f6922b" stroke="#4a2f25" stroke-width="2.4" paint-order="stroke">${L.op === '+' ? '+' : '−'}</text><text x="50" y="98" text-anchor="middle" font-family="'Baloo 2',sans-serif" font-weight="800" font-size="26" fill="#4a2f25">${L.op === '+' ? '1+1' : '2−1'}</text>`);
@@ -661,9 +708,9 @@ function openLesson(i, force = false) {
 }
 function showMap(greet = true) {
   abortAll(); mapPage = null; clearStage(); setMode('map');
-  layoutMap(); renderPet(); spawnMapButterflies();
+  layoutMap(); renderPet(); spawnMapButterflies(); renderReview();
   lastLine = 'Tap the shiny flower to play!';
-  if (greet) say(pick(['Where shall we go next?', 'Tap the shiny one!', "Let's play again!"]), { remember: false }).catch(() => {});
+  if (greet) say(dueWords().length >= REVIEW_MIN && Math.random() < .5 ? 'Your garden is thirsty!... Tap the watering can!' : pick(['Where shall we go next?', 'Tap the shiny one!', "Let's play again!"]), { remember: false }).catch(() => {});
 }
 function setMode(m) { document.body.className = m; }
 addEventListener('resize', () => { if (document.body.className === 'map') layoutMap(); });
@@ -676,6 +723,7 @@ async function runLesson(L) {
   const my = ++runId;
   abortAll(); clearFloaters(); setMode('lesson'); setStep(0); stats = { miss: 0 };
   try {
+    await preload(lessonArt(L), lessonLines(L));
     if (L.type === 'math') await runMath(L); else await runWords(L);
     setStep(5); await reward(L);
   } catch (e) { if (e.message !== 'abort') console.error(e); }
@@ -757,6 +805,7 @@ async function findWord(target, pool) {
   for (;;) {
     const c = await tapOnce(cards);
     if (c.value === target) {
+      remember(target, wrong === 0);
       sfx('ding'); bump(c, 'yay'); c.classList.add('good'); cheer(); sprout();
       const p = centerOf(c); sparkle(p.x, p.y, 14);
       cards.forEach(o => { if (o !== c) o.classList.add('dim'); });
@@ -778,10 +827,12 @@ async function catchGame(targets, pool, { label = id => W(id).art(), prompt = id
   const order = shuffle(targets).concat(shuffle(targets)).slice(0, rounds);
   for (const target of order) {
     await say(prompt(target), { remember: true });
+    let wrong = 0;
     for (;;) {
       const el = await tapOnce(fls.map(f => f.el));
       const fl = fls.find(f => f.el === el);
       if (fl.value === target) {
+        remember(target, wrong === 0);
         const p = centerOf(el);
         const net = document.createElement('div'); net.className = 'fx netfx'; net.innerHTML = ART.net();
         net.style.left = p.x - 60 + 'px'; net.style.top = p.y - 76 + 'px'; document.body.appendChild(net); setTimeout(() => net.remove(), 800);
@@ -791,7 +842,7 @@ async function catchGame(targets, pool, { label = id => W(id).art(), prompt = id
         fl.paused = false; newTarget(fl);
         break;
       }
-      sfx('boop'); wiggle(fl); stats.miss++;
+      sfx('boop'); wiggle(fl); stats.miss++; wrong++;
       await say(`${typeof fl.value === 'string' && WORDS[fl.value] ? P.that(fl.value) : 'Oops!'} Try again! ${prompt(target)}`);
     }
   }
@@ -820,11 +871,92 @@ async function runWords(L) {
   await say(`Hi friend!... Today we're learning... ${L.title}! Let's go!`);
   setStep(1); await lookAndPoint(L);
   setStep(2); for (const id of shuffle(pool)) await findWord(id, pool);
-  setStep(3); await catchGame(words, pool);
+  // step 3 takes turns: catch game in odd lessons, memory cards in even ones
+  setStep(3);
+  if (LESSONS.indexOf(L) % 2) await memoryMatch(shuffle(words).slice(0, 3)); else await catchGame(words, pool);
   setStep(4);
   for (const id of shuffle(words).slice(0, 2)) {
     await speakIt(`Can you say ${W(id).name}?... ${cap(W(id).name)}.`, W(id).alias || [W(id).name], `${cap(W(id).name)}! Good talking!`, makeCard(W(id).art(), { size: 'l', label: W(id).name }));
   }
+}
+
+/* ---------- memory match: 3 pairs face down, find two the same ---------- */
+const CARD_BACK = '<svg viewBox="-12 -12 24 24">' + [0, 72, 144, 216, 288].map(a => `<ellipse rx="3.6" ry="6" cy="-5.5" transform="rotate(${a})" fill="#fff4c9" stroke="#4a2f25" stroke-width="1.2"/>`).join('') + '<circle r="3.4" fill="#ffd23f" stroke="#4a2f25" stroke-width="1.2"/></svg>';
+async function memoryMatch(ids) {
+  clearStage();
+  const cards = shuffle([...ids, ...ids]).map(id => {
+    const c = makeCard(`<div class="back">${CARD_BACK}</div><div class="face">${W(id).art()}</div>`, { size: 's', value: id });
+    c.classList.add('mm'); return c;
+  });
+  stage.append(row(...cards.slice(0, 3)), row(...cards.slice(3)));
+  const flip = (c, open) => { c.classList.remove('flip'); void c.offsetWidth; c.classList.add('flip'); setTimeout(() => c.classList.toggle('open', open), 150); };
+  await say("Let's play a memory game!... Find two the same!", { remember: true });
+  let left = ids.length;
+  while (left) {
+    const closed = () => cards.filter(c => !c.classList.contains('matched') && !c.classList.contains('open'));
+    const a = await tapOnce(closed()); flip(a, true); sfx('pop');
+    await say(cap(W(a.value).name) + '!', { rate: .72 });
+    const b = await tapOnce(closed().filter(c => c !== a)); flip(b, true); sfx('pop');
+    await say(cap(W(b.value).name) + '!', { rate: .72 });
+    if (a.value === b.value) {
+      a.classList.add('matched'); b.classList.add('matched'); bump(a, 'yay'); bump(b, 'yay');
+      sfx('ding'); cheer(); sprout(); left--;
+      const p = centerOf(b); sparkle(p.x, p.y, 14);
+      await say(pick(PRAISE));
+    } else {
+      sfx('boop'); await wait(500);
+      flip(a, false); flip(b, false);
+      await say('Oops! Try again!');
+    }
+  }
+  await wait(400);
+}
+
+/* ---------- garden review: words that are due come back ---------- */
+async function runReview() {
+  const ids = dueWords().slice(0, 6);
+  if (!ids.length) return;
+  const my = ++runId;
+  abortAll(); clearFloaters(); setMode('lesson'); setStep(0); stats = { miss: 0 };
+  try {
+    await preload(ids.map(id => W(id).art()), [REVIEW_HI, REVIEW_BYE, ...ids.flatMap(wordLines)]);
+    await say(REVIEW_HI);
+    setStep(2); for (const id of ids) await findWord(id, ids);
+    const pairs = ids.filter(id => kindOf(id) === 'noun').slice(0, 3);
+    setStep(3); if (pairs.length === 3) await memoryMatch(pairs); else await catchGame(ids.slice(0, 3), ids);
+    setStep(5);
+    clearStage();
+    const c = makeCard(ART.bug('butterfly', pick(BF_COLORS)), { size: 'l' }); c.classList.add('sticker'); stage.append(c);
+    sfx('tada'); cheer(); for (let k = 0; k < 3; k++) sprout();
+    setTimeout(() => { const p = centerOf(c); sparkle(p.x, p.y, 24); }, 300);
+    await say(REVIEW_BYE);
+    await tapOrTimeout([c], 3000);
+  } catch (e) { if (e.message !== 'abort') console.error(e); }
+  if (my === runId) showMap(false);
+}
+const REVIEW_HI = "Hi friend!... Let's water the garden!... Do you remember these?";
+const REVIEW_BYE = 'Great remembering!... Your garden is so happy!';
+
+/* ---------- preload a lesson's pictures and voice clips (progress bar, max 8 s) ---------- */
+function lessonArt(L) {
+  if (L.type === 'math') return [1, 2, 3, 4, 5].flatMap(n => [ART.group(n, L.thing, false), ART.numeral(n)]);
+  const i = LESSONS.indexOf(L), prev = LESSONS.slice(0, i).reverse().find(l => l.words);
+  return [ART.scene(L.scene || 'meadow'), ...[...L.words, ...(prev ? prev.words : [])].map(id => W(id).art())];
+}
+async function preload(arts, lines) {
+  const urls = [...new Set(arts.join(' ').match(/img\/[\w.-]+\.(?:webp|png|jpe?g)/g) || [])];
+  const jobs = urls.map(u => new Promise(r => { const im = new Image(); im.onload = im.onerror = r; im.src = u; }));
+  if (AC && useClips && CLIPS) {
+    const hs = [...new Set(lines.flatMap(splitParts).map(fnv))].filter(h => CLIPS.has(h));
+    jobs.push(...hs.map(h => loadClip(h).catch(() => {})));
+  }
+  if (!jobs.length) return;
+  const box = $('#loading'), bar = box.querySelector('i');
+  let n = 0; bar.style.width = '0';
+  const show = setTimeout(() => box.classList.add('show'), 350); // only when it is slow
+  jobs.forEach(j => j.then(() => { bar.style.width = (++n / jobs.length * 100) + '%'; }));
+  try { await Promise.race([Promise.all(jobs), wait(8000)]); }
+  finally { clearTimeout(show); box.classList.remove('show'); }
 }
 
 /* ---------- maths ---------- */
@@ -958,35 +1090,42 @@ $('#play').addEventListener('click', async () => {
   } catch (e) {}
 });
 // every phrase Miss Bloom can say (for voice-tools/make_voice.py). Keep in sync when adding new say() lines.
+const COMMON_LINES = [...PRAISE, "Hi friend! I'm Miss Bloom!", 'Butterfly!', "Let's finish the shiny one first!", 'Where shall we go next?', 'Tap the shiny one!',
+  "Let's play again!", "Ooh, look!... Let's listen and point!", "Look!... Let's point and say!", 'Now you!... Tap and listen!',
+  'Wow! Yay! Yes! I heard you! Great talking!', 'Oops! Try again!', "Let's try again!", 'Look! Your caterpillar is a butterfly now!',
+  'I missed you!... Tap the shiny one!', "Are you ready to learn?... Let's go! Tap the shiny one!",
+  "Hi friend!... Let's add!... Count with me!", "Hi friend!... Let's take away!... Count with me!", 'Catch the answer!', 'Say it!',
+  "Let's play a memory game!... Find two the same!", 'Your garden is thirsty!... Tap the watering can!', REVIEW_HI, REVIEW_BYE];
+function wordLines(id) {
+  const n = W(id).name;
+  return [P.intro(id), P.ask(id), P.that(id), P.catch(id), P.got(id), `Tap the ${n}!`, cap(n) + '!', `Can you point to the ${n}?... Tap it!`,
+    `Can you say ${n}?... ${cap(n)}.`, `${cap(n)}! Good talking!`];
+}
+function lessonLines(L) {
+  const out = [...COMMON_LINES, `Hi friend!... Today we're learning... ${L.title}! Let's go!`, `Yay! You did it!... You finished ${L.title}! Here's your sticker!`];
+  if (L.type !== 'math') {
+    const i = LESSONS.indexOf(L), prev = LESSONS.slice(0, i).reverse().find(l => l.words);
+    for (const id of [...L.words, ...(prev ? prev.words : [])]) out.push(...wordLines(id));
+    return out;
+  }
+  const T = L.thing, plus = L.op === '+', opWord = plus ? 'plus' : 'take away';
+  for (let a = 1; a <= 5; a++) for (let b = 1; b <= 5; b++) {
+    const r = plus ? a + b : a - b; if (r < 1 || r > 5) continue;
+    const sent = `${cap(NUM[a])} ${opWord} ${NUM[b]} is ${NUM[r]}.`, q = `${cap(NUM[a])} ${opWord} ${NUM[b]} is...?`;
+    out.push(`${cap(NUM[a])} ${plural(a, T)}.`, plus ? `Plus ${NUM[b]} ${plural(b, T)}.` : `Take away ${NUM[b]}.`, `${cap(NUM[r])} ${plural(r, T)}! ${sent}`,
+      q, `Hmm, let's count again! ${q}`, `${cap(NUM[a])} ${opWord} ${NUM[b]}... Catch the answer!`, `${q} Say it!`, `${cap(NUM[r])}! ${sent}`);
+  }
+  for (let n = 1; n <= 5; n++) out.push(`That's ${NUM[n]}. Let's count again!`);
+  return out;
+}
 function allLines() {
-  const out = [];
-  const add = (...t) => out.push(...t);
-  add(...PRAISE, "Hi friend! I'm Miss Bloom!", 'Butterfly!', "Let's finish the shiny one first!", 'Where shall we go next?', 'Tap the shiny one!',
-    "Let's play again!", "Ooh, look!... Let's listen and point!", "Look!... Let's point and say!", 'Now you!... Tap and listen!',
-    'Wow! Yay! Yes! I heard you! Great talking!', 'Oops! Try again!', "Let's try again!", 'Look! Your caterpillar is a butterfly now!',
-    'I missed you!... Tap the shiny one!', "Are you ready to learn?... Let's go! Tap the shiny one!",
-    "Hi friend!... Let's add!... Count with me!", "Hi friend!... Let's take away!... Count with me!", 'Catch the answer!', 'Say it!');
-  for (const id of Object.keys(WORDS)) {
-    const n = W(id).name;
-    add(P.intro(id), P.ask(id), P.that(id), P.catch(id), P.got(id), `Tap the ${n}!`, cap(n) + '!', `Can you point to the ${n}?... Tap it!`,
-      `Can you say ${n}?... ${cap(n)}.`, `${cap(n)}! Good talking!`);
-  }
-  for (const L of LESSONS) {
-    add(`Hi friend!... Today we're learning... ${L.title}! Let's go!`, `Yay! You did it!... You finished ${L.title}! Here's your sticker!`);
-    if (L.type !== 'math') continue;
-    const T = L.thing, plus = L.op === '+', opWord = plus ? 'plus' : 'take away';
-    for (let a = 1; a <= 5; a++) for (let b = 1; b <= 5; b++) {
-      const r = plus ? a + b : a - b; if (r < 1 || r > 5) continue;
-      const sent = `${cap(NUM[a])} ${opWord} ${NUM[b]} is ${NUM[r]}.`, q = `${cap(NUM[a])} ${opWord} ${NUM[b]} is...?`;
-      add(`${cap(NUM[a])} ${plural(a, T)}.`, plus ? `Plus ${NUM[b]} ${plural(b, T)}.` : `Take away ${NUM[b]}.`, `${cap(NUM[r])} ${plural(r, T)}! ${sent}`,
-        q, `Hmm, let's count again! ${q}`, `${cap(NUM[a])} ${opWord} ${NUM[b]}... Catch the answer!`, `${q} Say it!`, `${cap(NUM[r])}! ${sent}`);
-    }
-    for (let n = 1; n <= 5; n++) add(`That's ${NUM[n]}. Let's count again!`);
-  }
+  const out = [...COMMON_LINES];
+  for (const id of Object.keys(WORDS)) out.push(...wordLines(id));
+  for (const L of LESSONS) out.push(...lessonLines(L));
   return [...new Set(out.flatMap(splitParts))];
 }
 // test hook (used by the automatic checker only)
-window.__lwg = { LESSONS, runLesson, showMap, allLines, get stats() { return stats; }, get clips() { return CLIPS ? CLIPS.size : 0; } };
+window.__lwg = { LESSONS, runLesson, runReview, showMap, allLines, dueWords, get mem() { return mem; },get stats() { return stats; }, get clips() { return CLIPS ? CLIPS.size : 0; } };
 })();
 </script>
 </body>

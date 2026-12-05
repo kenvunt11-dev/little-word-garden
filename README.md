@@ -15,12 +15,18 @@ Every lesson (about 5–6 minutes) has the same 5 steps:
 1. **Look & point** – a picture scene with numbered things; Miss Bloom says the sentence pattern
    ("What's that? It's a lion! Roar!"), the child taps each one
 2. **Find** – "Where is the lion? Can you find it?" tap the right card (2 words from the last lesson come back)
-3. **Catch** – tap the right picture flying in the sky
+3. **Catch / Memory** – tap the right picture flying in the sky (odd lessons), or find matching pairs of face-down cards (even lessons)
 4. **Say it** – "Can you say lion?" (microphone optional)
 5. **Sticker** – 1–3 stars; the caterpillar grows, every 4 new lessons it becomes a butterfly on the map
 
 No "wrong" screen: a wrong tap wiggles, Miss Bloom says "Let's try again!"; after 2 tries the answer glows.
-Tap Miss Bloom to hear the question again. The map has 4 pages of 6 lessons (arrows left/right).
+Tap Miss Bloom to hear the question again.
+
+**Garden review** – every word has a level (new → learning → familiar → mastered). Right on the first try = level up,
+so the word comes back later (1, 3, 7, 14 days); wrong = back tomorrow. When 3+ words are due, a watering-can button
+with a number appears on the map: a short review (find + memory cards). Before each lesson its pictures and voice clips
+are loaded first (progress bar if slow).
+ The map has 4 pages of 6 lessons (arrows left/right).
 
 **Parents**
 - Press and hold a locked lesson for 2 seconds to open it.
